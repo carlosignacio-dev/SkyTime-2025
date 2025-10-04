@@ -11,103 +11,62 @@
     rel="stylesheet"
   />
 
-<!-- Leaflet CSS -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Leaflet CSS (sin integrity para evitar bloqueo local) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
 
-<!-- Leaflet JS -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="container-fluid vh-100 d-flex flex-column p-0">
-    <div class="d-flex flex-grow-1">
-      <!-- Sidebar -->
-      <div id="sidebar" class="bg-light border-end p-4 col-12 col-md-3 col-lg-2">
-        <h4 class="mb-4 text-primary">🌍 Parámetros</h4>
+  <div class="container-fluid vh-100 d-flex p-0">
+    <!-- Sidebar -->
+    <div id="sidebar" class="bg-light border-end p-4 col-12 col-md-3 col-lg-2">
+      <h4 class="mb-4 text-primary">🌍 Parámetros</h4>
 
       <div class="mb-3">
         <label for="city-select" class="form-label">Ciudad</label>
-       <select id="city-select" class="form-select">
-  <option value="">-- Seleccionar ciudad --</option>
-  <option value="Santiago">Santiago</option>
-  <option value="Iquique">Iquique</option>
-  <option value="Puente Alto">Puente Alto</option>
-  <option value="La Florida">La Florida</option>
-</select>
-
-      </div>
-        <div class="mb-3">
-          <label for="city-select" class="form-label">Ciudad</label>
-          <select id="city-select" class="form-select">
-            <option value="">-- Seleccionar ciudad --</option>
-            <option value="Santiago,CL">Santiago</option>
-            <option value="Iquique,CL">Iquique</option>
-            <option value="Puente Alto,CL">Puente Alto</option>
-            <option value="La Florida,CL">La Florida</option>
-          </select>
-        </div>
-
-        <div class="mb-3">
-          <label for="date-input" class="form-label">Fecha</label>
-          <input type="date" id="date-input" class="form-control" />
-        </div>
-
-        <div class="d-grid mb-4">
-          <button id="btn-consultar" class="btn btn-primary">
-            Consultar Contaminación
-          </button>
-        </div>
-
-        <div id="result" class="p-3 bg-white rounded shadow-sm">
-          <h6 class="text-secondary">Resultado</h6>
-          <p id="result-text" class="mb-0">Seleccione ciudad y fecha</p>
-        </div>
+        <select id="city-select" class="form-select">
+          <option value="">-- Seleccionar ciudad --</option>
+          <option value="Santiago">Santiago</option>
+          <option value="Iquique">Iquique</option>
+          <option value="Puente Alto">Puente Alto</option>
+          <option value="La Florida">La Florida</option>
+        </select>
       </div>
 
-      <!-- Contenedor del mapa -->
-      <div class="flex-grow-1 d-flex flex-column">
-        <!-- Mapa (por ahora imagen del planeta) -->
-        <div id="map" class="flex-grow-1 bg-dark d-flex align-items-center justify-content-center">
-          <img src="https://weather.ndc.nasa.gov/sport/dynamic/tempo/northeastus/20251003_2151_s012_tempo_no2_trop_northeastus.png"
-               alt="Mapa" class="img-fluid rounded shadow">
-        </div>
+      <div class="mb-3">
+        <label for="date-input" class="form-label">Fecha</label>
+        <input type="date" id="date-input" class="form-control" />
+      </div>
 
-        <!-- Barra inferior: control diario -->
-        <div id="time-bar" class="bg-light border-top py-3 px-4">
-          <div class="d-flex flex-column flex-md-row align-items-center justify-content-between">
-            <label for="day-slider" class="form-label mb-2 mb-md-0 fw-bold text-secondary">
-              Día seleccionado:
-              <span id="selected-date" class="text-primary">2025-10-04</span>
-            </label>
-            <input type="range" class="form-range w-100 w-md-50" id="day-slider" min="1" max="30" value="1">
-          </div>
-        </div>
+      <div class="d-grid mb-4">
+        <button id="btn-consultar" class="btn btn-primary">
+          Consultar Contaminación
+        </button>
+      </div>
+
+      <div id="result" class="p-3 bg-white rounded shadow-sm">
+        <h6 class="text-secondary">Resultado</h6>
+        <p id="result-text" class="mb-0">Seleccione ciudad y fecha</p>
       </div>
     </div>
+
+    <!-- Mapa -->
+    <div id="map" class="flex-grow-1"></div>
   </div>
 
   <!-- Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-  <script>
-    // Simulación de barra de tiempo (diaria)
-    const slider = document.getElementById('day-slider');
-    const selectedDate = document.getElementById('selected-date');
+  <!-- Leaflet JS (sin integrity para evitar bloqueo local) -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
 
-    // Fecha inicial (ejemplo)
-    const startDate = new Date('2025-10-01');
-
-    slider.addEventListener('input', () => {
-      const dayOffset = parseInt(slider.value, 10) - 1;
-      const newDate = new Date(startDate);
-      newDate.setDate(startDate.getDate() + dayOffset);
-      const formatted = newDate.toISOString().split('T')[0];
-      selectedDate.textContent = formatted;
-
-      // Aquí podrías actualizar contaminación en mapa según día
-      // updateContamination(formatted);
-    });
-  </script>
+  <script src="script.js"></script>
 </body>
 </html>
