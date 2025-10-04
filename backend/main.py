@@ -1,4 +1,4 @@
-# main.py
+
 import os
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timedelta
@@ -29,52 +29,100 @@ def health():
 
 # ================== NASA TEMPO + fallback ==================
 NASA_TEMPO_BASE = "https://cmr.earthdata.nasa.gov/search/granules"
-TEMPO_COLLECTION = "C2943881117-LARC_CLOUD"  # NO2 (referencia)
+TEMPO_COLLECTION = "C2749830500-LARC_CLOUD" 
 
-async def fetch_json(session: aiohttp.ClientSession, url: str, headers=None, params=None) -> Dict[str, Any]:
-    try:
-        async with session.get(url, headers=headers, params=params, timeout=20) as resp:
-            if resp.status == 200:
-                return await resp.json()
-            print(f"[NASA] HTTP {resp.status} {url}")
-    except Exception as e:
-        print(f"[NASA] error: {e}")
-    return {}
+async def fetch_json(session: aiohttp.ClientSession, url: str, headers: Dict, params: Dict) -> Dict[str, Any]:
+    """Realiza una petición GET y lanza error para códigos de estado 4xx/5xx."""
+    
+    # 💡 Depuración: Imprimir URL completa para verificar
+    import urllib.parse
+    full_url = url + '?' + urllib.parse.urlencode(params)
+    print(f"[DEBUG fetch_json] Solicitando: {full_url}")
+    
+    async with session.get(url, headers=headers, params=params) as response:
+        
+        # 🛑 LÍNEA CLAVE: Lanza aiohttp.ClientResponseError si el estado es 400 o más
+        response.raise_for_status() 
+        
+        # Devuelve el JSON si fue exitoso (código 200)
+        return await response.json()
 
 async def get_tempo_air_quality_data(lat: float, lon: float) -> List[Dict[str, Any]]:
-    """Intenta obtener 24h de NO2 (TEMPO); si falla o no hay token, simula."""
+    """
+    Intenta obtener 24h de NO2 (TEMPO) de la NASA; si falla, usa datos simulados.
+    Corrige el Error 400: usa barra inclinada (/) en el parámetro 'temporal'.
+    """
     if not NASA_TOKEN:
+        print("⚠️ NASA_TOKEN no configurado. Usando datos de Calidad del Aire simulados (TEMPO).")
         return generate_simulated_air_quality(lat, lon, source="SIMULATED_V1_NO_TOKEN")
 
     headers = {"Authorization": f"Bearer {NASA_TOKEN}", "User-Agent": "SkyTime/0.2"}
-    t_end = datetime.utcnow()
+    
+    # Prepara el rango temporal
+  # Prepara el rango temporal
+    t_end = datetime.utcnow().replace(second=0, microsecond=0)
     t_start = t_end - timedelta(days=1)
+    t_start = t_start.replace(second=0, microsecond=0)  
+    
+    # Formato esperado por CMR/Earthdata: YYYY-MM-DDT...Z/YYYY-MM-DDT...Z
     params = {
         "collection_concept_id": TEMPO_COLLECTION,
+        "provider": "LARC_CLOUD",
         "bounding_box": f"{lon-0.5},{lat-0.5},{lon+0.5},{lat+0.5}",
-        "temporal": f"{t_start.isoformat()}Z,{t_end.isoformat()}Z",
+        "temporal": f"{t_start.isoformat()}Z/{t_end.isoformat()}Z",
         "page_size": "24",
         "format": "json",
     }
+    
+    data = {}
+    try:
+        # La llamada asíncrona a la API. Se asume que 'fetch_json' incluye el manejo de errores HTTP.
+        async with aiohttp.ClientSession() as session:
+            print(f"🛰️ Intentando obtener TEMPO NO2 para {lat}, {lon}...")
+            data = await fetch_json(session, NASA_TEMPO_BASE, headers=headers, params=params)
 
-    async with aiohttp.ClientSession() as session:
-        data = await fetch_json(session, NASA_TEMPO_BASE, headers=headers, params=params)
+            # PASO DE DEPURACIÓN CLAVE: Imprime la respuesta JSON completa de la NASA
+        print("--- RESPUESTA CRUDA NASA TEMPO ---")
+        print(data)
+        print("----------------------------------")
 
+    # 🛑 Manejo de errores específicos (requiere que 'fetch_json' lance excepciones)
+    except aiohttp.ClientResponseError as e:
+        # Error 400, 401, 403, 500, etc.
+        print(f"❌ Error API NASA TEMPO ({e.status}): {e.message}. Usando fallback.")
+        return generate_simulated_air_quality(lat, lon, source=f"SIMULATED_V1_API_ERROR_{e.status}")
+    except Exception as e:
+        # Errores de conexión, timeout, etc.
+        print(f"❌ Error de conexión al obtener TEMPO: {e}. Usando fallback.")
+        return generate_simulated_air_quality(lat, lon, source="SIMULATED_V1_CONNECT_ERROR")
+
+
+    # Procesamiento de datos recibidos
     features = []
     if isinstance(data, dict):
+        # Flexibilidad para manejar diferentes estructuras de respuesta comunes (GeoJSON, Atom, etc.)
         features = data.get("features") or data.get("items") or data.get("entry") or []
+
+    print(f"[DEBUG] TEMPO features recibidas: {len(features)}")
 
     air: List[Dict[str, Any]] = []
     now = datetime.utcnow()
 
     if features:
+        # Generar 24 puntos de datos, reciclando si es necesario (comportamiento original)
         for i in range(24):
             ts = now - timedelta(hours=23 - i)
-            f = features[i % len(features)]
+            # Reciclar el índice si hay menos de 24 puntos de datos
+            f = features[i % len(features)] 
+            
             props = f.get("properties", {})
+            # Asume valores por defecto si no están presentes
             no2 = props.get("no2_column_number_density", 2.5e15)
-            o3  = props.get("ozone_column_number_density", 1.2e18)
+            o3 = props.get("ozone_column_number_density", 1.2e18)
+            
+            # Cálculo simplificado de AQI para el dashboard
             aqi = int(min(max((no2/1e15)*10 + (o3/1e16)*5, 20), 180))
+            
             air.append({
                 "timestamp": ts.isoformat() + "Z",
                 "aqi": aqi,
@@ -86,7 +134,9 @@ async def get_tempo_air_quality_data(lat: float, lon: float) -> List[Dict[str, A
             })
         return air
 
-    return generate_simulated_air_quality(lat, lon, source="SIMULATED_V1_FALLBACK")
+    # Fallback si la API respondió 200 OK pero no había datos o estaban vacíos
+    print("⚠️ NASA TEMPO devolvió 0 features o datos vacíos. Usando fallback simulado.")
+    return generate_simulated_air_quality(lat, lon, source="SIMULATED_V1_FALLBACK_NODATA")
 
 def generate_simulated_air_quality(lat: float, lon: float, source: str) -> List[Dict[str, Any]]:
     now = datetime.utcnow()
@@ -111,10 +161,9 @@ async def dashboard(
     lat: float = Query(..., ge=-90, le=90),
     lon: float = Query(..., ge=-180, le=180),
     name: Optional[str] = None
-    # dentro de dashboard(), antes del return
-print(f"[DEBUG] NASA_TOKEN set? {bool(NASA_TOKEN)}  lat={lat} lon={lon}")
-
 ):
+    # dentro de dashboard(), antes del return
+    print(f"[DEBUG] NASA_TOKEN set? {bool(NASA_TOKEN)}  lat={lat} lon={lon}")
     try:
         air = await get_tempo_air_quality_data(lat, lon)
         

@@ -10,7 +10,13 @@ const CIUDADES = {
   "Santiago": { lat: -33.45, lon: -70.6667 },
   "Iquique": { lat: -20.2133, lon: -70.1503 },
   "Puente Alto": { lat: -33.6117, lon: -70.5758 },
-  "La Florida": { lat: -33.5539, lon: -70.5984 }
+  "La Florida": { lat: -33.5539, lon: -70.5984 },
+ // Ciudades de EE. UU. (Alta probabilidad de datos TEMPO)
+  "New York": { lat: 40.7128, lon: -74.0060 },
+  "Los Angeles": { lat: 34.0522, lon: -118.2437 },
+  "Washington D.C.": { lat: 38.9072, lon: -77.0369 },
+  "Seattle": { lat: 47.6062, lon: -122.3321 },
+  "Houston": { lat: 29.7604, lon: -95.3698 },
 };
 
 // === FUNCIÓN DE COLOR SEGÚN AQI ===
