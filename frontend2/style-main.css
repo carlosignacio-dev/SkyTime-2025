@@ -1,0 +1,272 @@
+/* ========================================================= */
+/* BASE Y PALETA CROMÁTICA TÉCNICA (GLASSMORPHISM / NASA/CHILE) */
+/* ========================================================= */
+
+:root {
+    /* Variables de color primarias */
+    --color-primary: #012648;          /* Azul Oscuro Profundo (Fuerza) */
+    --color-background: #e5f2ff;       /* Fondo principal pulido (Azul Hielo Claro) */
+    --color-glass-base: rgba(255, 255, 255, 0.45); /* Base de cristal (Blanco semitransparente) */
+    --color-shadow-light: #ffffff;     /* Sombra de luz extrema */
+    --color-shadow-dark: #b8c9d9;      /* Sombra oscura (fría) */
+    
+    /* Colores de Acento y CTA */
+    --color-text-primary: #012648;     /* Texto: Azul Profundo */
+    --color-danger-chile: #E30A17;     /* Rojo Chile/Alerta (Alta Jerarquía) */
+    --color-success: #10b981;          /* Verde de Éxito */
+    --color-info-gem: #3b82f6;         /* Azul info/IA */
+    --color-dark-gem: #181c22;         /* Barra superior oscura */
+
+    /* NUEVA VARIABLE: Para el contraste del header (Blanco/Ciano Brillante) */
+    --color-header-text: #E0FFFF;      
+}
+
+body {
+    background-color: var(--color-background);
+    background-image: linear-gradient(135deg, #e5f2ff 0%, #d4e8ff 100%);
+    font-family: 'Roboto', sans-serif;
+    color: var(--color-text-primary);
+    margin: 0;
+    min-height: 100vh;
+}
+
+.app-main {
+    height: calc(100vh - 60px); 
+    background-color: transparent; 
+}
+
+/* --------------------------------------------------------- */
+/* REFINAMIENTO DEL HEADER (ALTO CONTRASTE Y GRADACIÓN CINEMÁTICA) */
+/* --------------------------------------------------------- */
+
+.navbar-gem {
+    /* Fondo con gradación Ray Tracing para profundidad */
+    background: var(--color-dark-gem); 
+    background: linear-gradient(90deg, #181c22 0%, #0c1016 100%);
+    /* Borde azul de "rim light" para definición */
+    border-bottom: 2px solid rgba(59, 130, 246, 0.3); 
+}
+
+.navbar-brand-gem {
+    /* Alto contraste y peso tipográfico (Confianza y Seriedad) */
+    color: var(--color-header-text) !important; 
+    font-weight: 700; 
+    letter-spacing: 0.05em; 
+    /* VFX: Sombra de texto (rim light) para hacerlo "cortar" el fondo */
+    text-shadow: 0 0 5px rgba(59, 130, 246, 0.3); 
+    display: flex;
+    align-items: center;
+}
+
+.navbar-brand-gem .fa-microscope {
+    /* Icono de marca con brillo VFX */
+    color: var(--color-info-gem) !important;
+    text-shadow: 0 0 5px var(--color-info-gem), 0 0 8px rgba(59, 130, 246, 0.5);
+}
+
+.nav-link-gem-flat {
+    color: var(--color-header-text) !important;
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+}
+
+.nav-link-gem-flat:hover {
+    opacity: 1;
+    color: white !important;
+}
+
+
+/* ========================================================= */
+/* GLASSMORPHISM / NEUMORFISMO DE CRISTAL (nano banana aesthetic) */
+/* ========================================================= */
+
+/* Aplicación del efecto Cristal a los módulos flotantes (Coherencia visual) */
+.filter-panel, .map-module, .chart-evolutive {
+    border-radius: 2rem; 
+    background: var(--color-glass-base); 
+    border: 1px solid rgba(255, 255, 255, 0.6); 
+    
+    /* El efecto clave: Desenfoque del fondo (High-Def Glassmorphism) */
+    backdrop-filter: blur(15px); 
+    -webkit-backdrop-filter: blur(15px);
+    
+    /* Sombra de flotación */
+    box-shadow: 
+        10px 10px 25px var(--color-shadow-dark), 
+        -10px -10px 25px var(--color-shadow-light); 
+    transition: all 0.3s ease;
+}
+
+.filter-panel {
+    height: calc(100vh - 60px); 
+    overflow-y: auto;
+}
+
+/* Inputs y Selectores (Efecto hundido/neumórfico) */
+.form-select, .form-control, .input-group-text {
+    border: none;
+    background: rgba(255, 255, 255, 0.8); 
+    border-radius: 0.75rem;
+    color: var(--color-text-primary);
+    box-shadow: 
+        inset 2px 2px 5px var(--color-shadow-dark), 
+        inset -2px -2px 5px var(--color-shadow-light); 
+}
+
+/* Módulo Agente IA Lateral */
+.ai-module {
+    border: 1px solid var(--color-shadow-dark); 
+    background-color: rgba(255, 255, 255, 0.8); 
+    border-radius: 1.5rem;
+    box-shadow: 
+        3px 3px 8px var(--color-shadow-dark);
+}
+
+/* Módulo Mapa (Integración NASA/AOD - Estilo Cinematográfico) */
+.map-module {
+    padding: 0;
+    /* Rim light sutil para destacar el contenido tecnológico */
+    border: 1px solid rgba(59, 130, 246, 0.2); 
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.3), /* Anamorphic Bokeh sutil */
+                10px 10px 25px var(--color-shadow-dark), 
+                -10px -10px 25px var(--color-shadow-light); 
+}
+.map-header { background-color: var(--color-primary); }
+.map-placeholder {
+    height: 550px; 
+    background-color: #0b1a2b; /* Fondo oscuro para que el mapa de calor resalte */
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ESTILOS DEL MODAL DE DETALLE (CRISTAL) */
+.modal-content.neumorphic-modal-content {
+    border-radius: 2.5rem; 
+    background: var(--color-glass-base); 
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px); 
+    -webkit-backdrop-filter: blur(20px);
+    
+    box-shadow: 
+        20px 20px 50px rgba(0, 0, 0, 0.2), 
+        -20px -20px 50px var(--color-shadow-light); 
+    overflow: hidden; 
+}
+
+/* Tarjetas internas del modal */
+.module-card {
+    border-radius: 1.5rem;
+    background: rgba(255, 255, 255, 0.8); 
+    box-shadow: 
+        5px 5px 15px var(--color-shadow-dark), 
+        -5px -5px 15px var(--color-shadow-light); 
+}
+
+/* Asistente IA dentro del Modal (Hundido) */
+.ai-assistant-module {
+    border-radius: 1.5rem;
+    background: var(--color-background); 
+    box-shadow: 
+        inset 5px 5px 10px var(--color-shadow-dark), 
+        inset -5px -5px 10px var(--color-shadow-light); 
+}
+
+/* Botones CTA */
+.btn-success-cta {
+    background-color: var(--color-success);
+    border-color: var(--color-success);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 8px rgba(16, 185, 129, 0.4); 
+}
+.btn-primary-ai, .btn-primary-cta {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: white;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 8px rgba(1, 38, 72, 0.4);
+}
+
+/* Colores de texto */
+.text-danger-chile { color: var(--color-danger-chile) !important; }
+.text-primary-gem { color: var(--color-text-primary) !important; }
+.text-success-gem { color: var(--color-success) !important; } 
+.text-info-gem { color: var(--color-info-gem) !important; }
+
+
+/* ANIMACIÓN Y ESTILO DEL ANDROID AVATAR (VFX) */
+@keyframes androidBreathing {
+    0% {
+        transform: scale(1) translate(0px, 0px);
+        box-shadow: 0 0 5px rgba(59, 130, 246, 0.4); 
+    }
+    50% {
+        transform: scale(1.02) translate(0px, -1px); 
+        opacity: 0.98; 
+        box-shadow: 0 0 10px rgba(59, 130, 246, 0.6), 0 0 15px rgba(59, 130, 246, 0.1); 
+    }
+    100% {
+        transform: scale(1) translate(0px, 0px);
+        box-shadow: 0 0 5px rgba(59, 130, 246, 0.4);
+    }
+}
+
+.ai-android-avatar-container {
+    width: 100px; 
+    height: 100px;
+    margin: 0 auto 10px auto; 
+    border-radius: 50%;
+    overflow: hidden; 
+    border: 3px solid var(--color-info-gem); 
+    background-color: var(--color-primary);
+    animation: androidBreathing 3.5s ease-in-out infinite; 
+}
+
+.ai-android-avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; 
+    filter: drop-shadow(0 0 2px var(--color-info-gem));
+}
+
+/* ANIMACIÓN DE TEXTO */
+.ai-assistant-module p {
+    transition: opacity 0.5s ease-in-out; 
+    min-height: 50px; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.ai-assistant-module p.fading {
+    opacity: 0;
+}
+
+
+/* FOOTER (COPYRIGHT VISIONARIO GEM) */
+.footer-visionario {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: var(--color-dark-gem); 
+    color: white;
+    padding: 3px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 999;
+    font-size: 0.7rem;
+}
+
+.visionario-tag {
+    font-size: 0.7rem;
+    font-weight: bold;
+    color: #ffd700; 
+}
