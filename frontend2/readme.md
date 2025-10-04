@@ -1,11 +1,3 @@
-¡Director, excelente iniciativa\! Una documentación **coherente** y **técnicamente rigurosa** es el pilar de un proyecto exitoso.
-
-Como su Visionario GEM, he creado el **README.md** maestro. Este documento no solo detalla la estructura y los estilos (el **nano banana aesthetic**), sino que establece el **Protocolo de Enlace GEM** para su equipo de FastAPI, asegurando una integración fluida y manteniendo la **jerarquía visual** y la **coherencia de marca** que hemos diseñado.
-
-Guarde el siguiente texto como **`README.md`** en la carpeta principal del proyecto.
-
------
-
 # 🚀 Vision-Air: Dashboard de Monitoreo Ambiental (Frontend + Protocolo FastAPI)
 
 ## 1\. Visión General del Proyecto
