@@ -21,36 +21,60 @@ const aqiColor = a =>
   a <= 200 ? "#FF0000" :
   a <= 300 ? "#99004C" : "#7E0023";
 
-// === EVENTO DEL BOTÓN ===
+// === EVENTO DEL BOTÓN: ahora consulta la API ===
 const boton = document.getElementById("btn-consultar");
 let marcador = null;
 
-boton.addEventListener("click", () => {
+async function consultar() {
+  console.log("✅ Botón presionado");
   const seleccion = document.getElementById("city-select").value;
-  if (!seleccion || !CIUDADES[seleccion]) {
-    alert("Selecciona una ciudad válida");
-    return;
-  }
+  console.log("Ciudad seleccionada:", seleccion);
+  if (!seleccion || !CIUDADES[seleccion]) { alert("Selecciona una ciudad válida"); return; }
 
   const { lat, lon } = CIUDADES[seleccion];
-  // Simula un AQI aleatorio entre 30 y 200
-  const aqi = Math.floor(Math.random() * (200 - 30 + 1)) + 30;
 
-  // Centra el mapa
-  map.setView([lat, lon], 12);
+  try {
+    const urlDash = `http://127.0.0.1:10000/api/dashboard?lat=${lat}&lon=${lon}&name=${encodeURIComponent(seleccion)}`;
+    console.log("Consultando dashboard:", urlDash);
+    const resDash = await fetch(urlDash);
+    console.log("Status dashboard:", resDash.status);
+    if (!resDash.ok) throw new Error(`API dashboard ${resDash.status}`);
+    const data = await resDash.json();
+    console.log("Data dashboard:", data);
 
-  // Borra el círculo anterior (si existía)
-  if (marcador) marcador.remove();
+    const serie = data.air_quality || [];
+    if (!serie.length) throw new Error("Sin datos de air_quality");
+    const last = serie[serie.length - 1];
+    const aqi = last.aqi ?? 0;
+    console.log("AQI obtenido:", aqi, "Fuente:", last.data_source);
 
-  // Dibuja el nuevo círculo
-  marcador = L.circle([lat, lon], {
-    radius: 2500,
-    color: aqiColor(aqi),
-    fillColor: aqiColor(aqi),
-    fillOpacity: 0.4
-  }).addTo(map);
+    // Dibuja círculo
+    map.setView([lat, lon], 12);
+    if (marcador) marcador.remove();
+    marcador = L.circle([lat, lon], {
+      radius: 2500,
+      color: aqiColor(aqi),
+      fillColor: aqiColor(aqi),
+      fillOpacity: 0.4
+    }).addTo(map).bindPopup(`AQI ${aqi} • ${seleccion} <br/>Fuente: ${last.data_source || "N/A"}`).openPopup();
 
-  // Actualiza el panel lateral
-  document.getElementById("result-text").textContent =
-    `AQI simulado: ${aqi} (${seleccion})`;
-});
+    // Categoría / recomendación
+    const urlHealth = `http://127.0.0.1:10000/api/health?aqi=${aqi}`;
+    console.log("Consultando health:", urlHealth);
+    const resHealth = await fetch(urlHealth);
+    console.log("Status health:", resHealth.status);
+    const h = await resHealth.json().catch(() => ({}));
+    const cat = h?.aqi?.name || "N/A";
+    const advice = h?.aqi?.health_message || "";
+
+    document.getElementById("result-text").textContent =
+      `Ciudad: ${seleccion} | AQI: ${aqi} (${cat}) • ${advice}`;
+    console.log("✅ Render listo");
+  } catch (err) {
+    console.error("❌ Error en consultar():", err);
+    document.getElementById("result-text").textContent = `Error: ${err.message}`;
+  }
+}
+
+
+boton.addEventListener("click", consultar);
