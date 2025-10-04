@@ -87,7 +87,3 @@ Para activar el dinamismo total del proyecto, se requerirá la adición de libre
 | **Mapa GIS** | **Leaflet.js** o **Mapbox GL JS**. | Inicializar el mapa, configurar la capa base y, crucialmente, cargar la capa de calor a partir de los datos obtenidos del endpoint **`/api/v1/map/aod`**. |
 
 **Conclusión:** Este documento sirve como la guía definitiva para enlazar la estética **nano banana aesthetic** y la **rigurosidad visual** de Visionario GEM con la potencia de FastAPI. El enfoque en los IDs y el contrato de API asegura una implementación rápida y sin conflictos de **jerarquía de datos**.
-
------
-
-*Documentación generada por Visionario GEM. Todos los derechos de diseño reservados. @betograf\_inc*
