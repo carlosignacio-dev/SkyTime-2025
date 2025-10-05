@@ -10,14 +10,12 @@ const API_CONFIG = {
         METRICS: '/metrics',         // GET: Métricas clave para el dashboard
         REGION_LIST: '/regions',     // GET: Opciones para el selector de regiones
         AI_QUERY: '/ai/query'        // POST: Envío de consulta a la IA (pregunta/respuesta)
-        // Nota: Los datos del mapa (/map/aod) se implementarán aquí o vía librería GIS (ej. Leaflet)
     }
 };
 
 // =========================================================
 // 2. ELEMENTOS DEL DOM (Variables de Enlace)
 // =========================================================
-// Mapeamos todos los IDs a variables para una manipulación limpia de JS.
 const elements = {
     // Métricas clave
     aqiStatus: document.getElementById('aqiStatus_value'),
@@ -29,12 +27,23 @@ const elements = {
     regionList: document.getElementById('regionSelect_list'),
     dateValue: document.getElementById('dateInput_value'),
     variablesList: document.getElementById('variablesSelect_list'),
-    // IA
-    aiQueryInput: document.getElementById('aiQuery_input'),
-    aiSendBtn: document.getElementById('aiSend_btn'),
-    aiResponseText: document.getElementById('aiResponse_text'),
-    aiTipText: document.getElementById('ai-tip-text'),
-    aiConsultaWindow: document.getElementById('ai-consulta-window'),
+    
+    // IA - Referencias a los elementos del NUEVO Modal Dedicado
+    aiQueryInput: document.getElementById('aiQuery_input_dedicated'),
+    aiSendBtn: document.getElementById('aiSend_btn_dedicated'),
+    aiResponseText: document.getElementById('aiResponse_text_dedicated'),
+    aiTipText: document.getElementById('ai-tip-text_dedicated'),
+    
+    // Objetos Modal de Bootstrap para control
+    dashboardModal: new bootstrap.Modal(document.getElementById('dashboardModal'), {}),
+    aiConsultationModal: new bootstrap.Modal(document.getElementById('aiConsultationModal'), {}),
+
+    // Referencias a los elementos del DOM (Necesarios para control de estado y vista dual)
+    dashboardModalElement: document.getElementById('dashboardModal'),
+    aiConsultationModalElement: document.getElementById('aiConsultationModal'),
+    dashboardModalDialog: document.getElementById('dashboardModalDialog'),
+    aiConsultationModalDialog: document.getElementById('aiConsultationModalDialog'),
+    
     // Placeholders de gráficos
     nasaMapContainer: document.getElementById('nasaMapContainer'),
     mainChartPlaceholder: document.getElementById('mainChartPlaceholder'),
@@ -54,13 +63,11 @@ async function fetchData(endpoint) {
     try {
         const response = await fetch(url);
         if (!response.ok) {
-            // Manejo de errores HTTP: Fundamental para la robustez del sistema.
             throw new Error(`Error de la API en ${endpoint}: Status ${response.status}`);
         }
         return await response.json();
     } catch (error) {
         console.error(`[FASTAPI ERROR] Fallo en la conexión con ${endpoint}:`, error);
-        // Fallback visual para el usuario cuando el backend falla.
         if(elements.aqiStatus) elements.aqiStatus.textContent = 'ERROR (API Offline)';
         return null;
     }
@@ -68,28 +75,26 @@ async function fetchData(endpoint) {
 
 /**
  * Carga las métricas del dashboard (AQI, PM2.5, etc.).
- * ESPERADO: JSON como: { "aqi_value": 105, "aqi_status": "Moderado", "pm25_value": 12.5, "pm_unit": "μg/m³" }
  */
 async function loadDashboardMetrics() {
     const data = await fetchData(API_CONFIG.ENDPOINTS.METRICS);
     if (data) {
         // Inyección de datos según la jerarquía visual del dashboard
-        elements.aqiLarge.textContent = data.aqi_value;
-        elements.aqiStatus.textContent = `${data.aqi_value} (${data.aqi_status})`;
-        elements.pmValue.textContent = `${data.pm25_value} ${data.pm_unit}`;
-        elements.aqiRangeText.innerHTML = `Rango: <strong>${data.aqi_status}</strong>`;
+        if(elements.aqiLarge) elements.aqiLarge.textContent = data.aqi_value || 'N/A';
+        if(elements.aqiStatus) elements.aqiStatus.textContent = `${data.aqi_value || 'N/A'} (${data.aqi_status || 'Desconocido'})`;
+        if(elements.pmValue) elements.pmValue.textContent = `${data.pm25_value || 'N/A'} ${data.pm_unit || 'μg/m³'}`;
+        if(elements.aqiRangeText) elements.aqiRangeText.innerHTML = `Rango: <strong>${data.aqi_status || 'N/A'}</strong>`;
         
-        // Aquí se puede agregar lógica técnica de color (Psicología del color/Alerta)
+        // Lógica técnica de color (Psicología del color/Alerta)
+        const aqiModule = document.getElementById('aqiModule');
         if (data.aqi_value > 150) {
-            document.getElementById('aqiModule').classList.add('alert-critical'); // Clase CSS para alerta roja
+            if(aqiModule) aqiModule.classList.add('alert-critical'); // Clase CSS para alerta roja
         }
-        // Nota: La actualización de mapas y gráficos requiere librerías como Leaflet o Chart.js.
     }
 }
 
 /**
  * Carga la lista de regiones para los filtros.
- * ESPERADO: Array de strings: ["Región Metropolitana", "Región del Maule", ...]
  */
 async function loadRegionFilters() {
     const regions = await fetchData(API_CONFIG.ENDPOINTS.REGION_LIST);
@@ -106,7 +111,7 @@ async function loadRegionFilters() {
 }
 
 // =========================================================
-// 4. LÓGICA DEL VISION-AI ANDROID (Persistencia y Consulta)
+// 4. LÓGICA DEL VISION-AI ANDROID (Flotante, Consulta y Vista Dual)
 // =========================================================
 
 // Tips de marca y tecnicismos (lógica de animación local)
@@ -131,16 +136,43 @@ function updateTip() {
     }, 500);
 }
 
-// Controla la visibilidad de la ventana de chat del IA.
+/**
+ * Función que se ejecuta al clickear el Avatar Flotante.
+ * Abre el Modal dedicado a la consulta de la IA, activando la Vista Dual si el Dashboard está abierto.
+ */
 function toggleAIConsultation() {
-    const currentDisplay = elements.aiConsultaWindow.style.display;
-    elements.aiConsultaWindow.style.display = currentDisplay === 'none' || currentDisplay === '' ? 'block' : 'none';
-    elements.aiResponseText.textContent = ''; // Limpiar respuesta al abrir/cerrar
+    // 1. Detección de Vista Dual: Chequea si el Dashboard está abierto
+    const dashboardOpen = elements.dashboardModalElement.classList.contains('show');
+
+    if (dashboardOpen) {
+        // ACTIVATE DUAL VIEW: Aplica las clases CSS para mover los modales
+        elements.dashboardModalElement.classList.add('dual-view');
+        elements.aiConsultationModalElement.classList.add('dual-view'); 
+        
+        // Ocultar el backdrop del AI modal (esto se maneja con CSS pero lo forzamos aquí si es necesario)
+        const aiBackdrop = elements.aiConsultationModalElement.querySelector('.modal-backdrop');
+        if (aiBackdrop) {
+             aiBackdrop.style.setProperty('opacity', '0', 'important');
+        }
+    } else {
+        // Si el dashboard está cerrado, nos aseguramos que el AI modal se muestre en vista normal
+        elements.dashboardModalElement.classList.remove('dual-view');
+        elements.aiConsultationModalElement.classList.remove('dual-view'); 
+    }
+    
+    // 2. Mostrar el modal de la IA
+    elements.aiConsultationModal.show();
+    
+    // 3. Enfocar el input
+    setTimeout(() => {
+        if (elements.aiQueryInput) {
+            elements.aiQueryInput.focus();
+        }
+    }, 500); 
 }
 
 /**
  * Envía la pregunta del usuario a la IA vía POST a FastAPI.
- * ESPERADO: Respuesta con { "response": "..." }
  */
 async function sendAIQuery() {
     const query = elements.aiQueryInput.value.trim();
@@ -171,22 +203,39 @@ async function sendAIQuery() {
 }
 
 // =========================================================
-// 5. INICIALIZACIÓN (Entry Point)
+// 5. INICIALIZACIÓN (Entry Point y Listeners de Eventos)
 // =========================================================
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Inicializar la animación del Android (loop de tips)
+    // 1. Inicialización de la IA y Datos
     if(elements.aiTipText) {
         elements.aiTipText.textContent = tipsList[0];
         currentTipIndex = 1;
         setInterval(updateTip, 8000); // Rota el tip cada 8 segundos
     }
-
-    // 2. Ejecutar las cargas de datos desde FastAPI
     loadDashboardMetrics();
     loadRegionFilters();
 
-    // 3. Asignar el Listener al botón de consulta de la IA
+    // 2. Listener para el botón de consulta de la IA
     if (elements.aiSendBtn) {
         elements.aiSendBtn.addEventListener('click', sendAIQuery);
+    }
+    
+    // 3. Listeners de Control de VISTA DUAL
+    if (elements.dashboardModalElement && elements.aiConsultationModalElement) {
+        
+        // Listener: Cuando el modal de la IA se OCULTA, restaurar el Dashboard a vista completa.
+        elements.aiConsultationModalElement.addEventListener('hidden.bs.modal', () => {
+            if (elements.dashboardModalElement.classList.contains('show')) {
+                elements.dashboardModalElement.classList.remove('dual-view');
+            }
+            elements.aiConsultationModalElement.classList.remove('dual-view');
+        });
+        
+        // Listener: Cuando el Dashboard se CIERRA, asegurar que el AI Modal también se oculte para limpieza.
+        elements.dashboardModalElement.addEventListener('hidden.bs.modal', () => {
+            elements.aiConsultationModal.hide();
+            elements.dashboardModalElement.classList.remove('dual-view');
+            elements.aiConsultationModalElement.classList.remove('dual-view');
+        });
     }
 });
