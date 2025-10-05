@@ -2,7 +2,7 @@
 
 ## 1\. Visión General del Proyecto
 
-Este repositorio contiene la arquitectura frontend del dashboard **Vision-Air**, diseñado con una estética **Glassmorphism de alta definición (nano banana aesthetic)** y enfocado en la **Confianza** y la **Seriedad Operacional**. El frontend está completamente desacoplado del backend y preparado para interactuar con una API construida en **FastAPI**.
+Este repositorio contiene la arquitectura frontend del dashboard **Sky-time**, diseñado con una estética **Glassmorphism de alta definición (nano banana aesthetic)** y enfocado en la **Confianza** y la **Seriedad Operacional**. El frontend está completamente desacoplado del backend y preparado para interactuar con una API construida en **FastAPI**.
 
 ### Elementos Clave del Diseño (Coherencia Visual)
 
@@ -22,9 +22,15 @@ El frontend está compuesto por tres archivos fundamentales y los recursos de ma
 ```
 vision-air-dashboard/
 ├── index.html          # Estructura HTML con IDs de enlace dinámico.
-├── style-main.css      # Definiciones de estilos (Glassmorphism, VFX, Colores).
+├── asset
+    ── css 
+      ├── style-main.css      # Definiciones de estilos (Glassmorphism, VFX, Colores).
+    ── img
+      └── 4.png               # Recurso del asistente virtual (Requiere persistencia). 
+      └── logo_Skytime.png    # Recurso del logo.
+  
 ├── script.js           # Lógica del frontend y Protocolo de Enlace con FastAPI.
-└── 4.png               # Recurso del Vision-AI Android (Requiere persistencia).
+
 └── README.md           # Este archivo de documentación.
 ```
 
