@@ -3,6 +3,7 @@ import os
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timedelta
 
+
 import aiohttp
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -108,12 +109,9 @@ def generate_simulated_air_quality(lat: float, lon: float, source: str) -> List[
 # ================== Endpoint dashboard ==================
 @app.get("/api/dashboard")
 async def dashboard(
-    lat: float = Query(..., ge=-90, le=90),
-    lon: float = Query(..., ge=-180, le=180),
-    name: Optional[str] = None
-    # dentro de dashboard(), antes del return
-print(f"[DEBUG] NASA_TOKEN set? {bool(NASA_TOKEN)}  lat={lat} lon={lon}")
-
+ lat: float = Query(..., ge=-90, le=90), # <-- Obligatorio
+ lon: float = Query(..., ge=-180, le=180), # <-- Obligatorio
+ name: Optional[str] = None
 ):
     try:
         air = await get_tempo_air_quality_data(lat, lon)
