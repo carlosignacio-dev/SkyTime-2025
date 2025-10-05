@@ -44,7 +44,7 @@ body {
     background: var(--color-dark-gem); 
     background: linear-gradient(90deg, #181c22 0%, #0c1016 100%);
     /* Borde azul de "rim light" para definición */
-    border-bottom: 2px solid rgba(59, 130, 246, 0.3); 
+    border-bottom: 1px solid rgba(59, 130, 246, 0.3); 
 }
 
 .navbar-brand-gem {
@@ -58,11 +58,6 @@ body {
     align-items: center;
 }
 
-.navbar-brand-gem .fa-microscope {
-    /* Icono de marca con brillo VFX */
-    color: var(--color-info-gem) !important;
-    text-shadow: 0 0 5px var(--color-info-gem), 0 0 8px rgba(59, 130, 246, 0.5);
-}
 
 .nav-link-gem-flat {
     color: var(--color-header-text) !important;
