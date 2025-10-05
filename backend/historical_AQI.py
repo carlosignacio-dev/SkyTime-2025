@@ -12,13 +12,14 @@ cities = {
     "Talcahuano": {"feed": "@14745", "lon": -73.1037, "lat": -36.7360}
 }
 
-all_df = pd.DataFrame()
+all_df = []
 for file in os.listdir("data"):
-    if file == "historical_data.csv":
+    if file in ["historical_data.csv", "daily_data.csv", "month_data.csv"]:
         continue
 
+
     df = pd.read_csv(f"data/{file}")
-    df['date'] = pd.to_datetime(df["date"], format="%Y/%m/%d")
+    df['date'] = pd.to_datetime(df["date"])
     city_name = file.split("_")[1].replace(".csv", "")
     df['location'] = city_name
 
@@ -26,19 +27,16 @@ for file in os.listdir("data"):
     if city_name in cities:
         df['lon'] = cities[city_name]['lon']
         df['lat'] = cities[city_name]['lat']
-    else:
-        df['lon'] = 0
-        df['lat'] = 0
 
-    all_df = pd.concat([all_df, df])
+    all_df.append(df)
 
+all_df = pd.concat(all_df)
 all_df.columns = all_df.columns.str.strip()
 numerical_columns = ['pm25', 'pm10', 'o3', 'no2', 'so2', 'co']
 
 # Convertir a numérico, forzando errores a NaN
 all_df[numerical_columns] = all_df[numerical_columns].apply(pd.to_numeric, errors='coerce')
 all_df.fillna(0, inplace=True)
-
 # Calcular AQI como máximo de los contaminantes
 all_df['AQI'] = all_df[numerical_columns].max(axis=1)
 
@@ -46,5 +44,24 @@ all_df['AQI'] = all_df[numerical_columns].max(axis=1)
 yesterday = datetime.utcnow().date() - timedelta(days=1)
 all_df = all_df[all_df['date'].dt.date <= yesterday].sort_values(by='date')
 
+
+def assign_aqi_color(aqi):
+    if 0 <= aqi <= 50:
+        return "Verde"
+    elif 51 <= aqi <= 100:
+        return "Amarillo"
+    elif 101 <= aqi <= 150:
+        return "Naranjo"
+    elif 151 <= aqi <= 200:
+        return "Rojo"
+    elif 201 <= aqi <= 300:
+        return "Morado"
+    elif aqi > 300:
+        return "Rojo_Cafe"
+    else:
+        return "?"
+
+all_df['Color'] = all_df['AQI'].apply(assign_aqi_color)
+all_df['data'] = 'data'
 # Guardar CSV final
 all_df.to_csv("data/historical_data.csv", index=False)
