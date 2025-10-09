@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyTime Chile</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="asset/css/style-main.css">
+     <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+</head>
+<body>
+
+    <header class="navbar-gem p-3 bg-dark-gem shadow-sm">
+        <div class="container-fluid">
+            <span class="navbar-brand-gem text-white-50">
+                <img class="logo-sky" src="asset/img/logo_Skytime.png" alt="" height="115"> SkyTime Chile: Monitoreo Ambiental
+            </span>
+            <nav class="d-none d-md-block">
+                <a href="#" class="nav-link-gem-flat me-2 text-white" data-bs-toggle="modal" data-bs-target="#dashboardModal">Dashboard (Detalle)</a>
+                <a href="#" class="nav-link-gem-flat text-white-50"><i class="fas fa-user-circle"></i></a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container-fluid app-main">
+        <div class="row g-0">
+            
+            <aside class="col-lg-3 filter-panel p-4">
+                <h2 class="h5 fw-bold text-primary-gem mb-4"><i class="fas fa-sliders-h me-2"></i> Panel de Filtros</h2>
+                
+                <section class="filter-module mb-4">
+                    <h3 class="h6 text-danger fw-bold border-bottom pb-2">Filtros de Datos</h3>
+                    
+                    <div class="mb-3"><label for="regionSelect" class="form-label small text-muted">Ciudad/Región</label><select id="regionSelect_list" class="form-select form-select-sm"><option selected>Todas las Regiones (Vista Nacional)</option></select></div>
+                    
+                    <div class="mb-3"><label for="dateInput" class="form-label small text-muted">Fecha</label><div class="input-group"><input type="text" id="dateInput_value" class="form-control form-control-sm" value="04/10/2025" readonly><span class="input-group-text"><i class="fas fa-calendar-alt"></i></span></div></div>
+                    
+                    <div class="mb-4"><label for="variablesSelect" class="form-label small text-muted">Variables (AOD / PM2.5 / NO₂)</label><select id="variablesSelect_list" class="form-select form-select-sm"><option value="AOD">AOD (Profundidad Óptica de Aerosoles)</option><option value="PM25">PM2.5</option><option value="NO2">NO₂</option></select></div>
+                </section>
+                
+                <section class="ai-module p-3 mt-4">
+                    <h3 class="h6 fw-bold text-info"><i class="fas fa-robot me-2"></i> Agente IA de Ayuda y Consulta</h3>
+                    <p class="small text-muted fst-italic">Ej: ¿Cuál es el riesgo de salud?</p>
+                    <textarea class="form-control mb-3" rows="2" placeholder="Escribe tu consulta aquí..."></textarea>
+                    
+                    <div class="d-grid">
+                        <button class="btn btn-success-cta fw-bold" id="consultAICta_btn"><i class="fas fa-search me-2"></i> Consultar</button>
+                    </div>
+                </section>
+            </aside>
+            
+            <section class="col-lg-9 content-panel">
+                
+                <article class="map-module mb-4">
+                    <div class="map-header bg-primary text-white p-2 fw-bold">Mapa Regional con Gráficos de Calor (NASA NRT Data)</div>
+                    <div class="map-placeholder" id="nasaMapContainer"> 
+                        <p class="text-center text-muted pt-5"><i class="fas fa-satellite-dish fa-3x mb-3 text-info-gem"></i><br>Inicializando: Capa Satelital de **Profundidad Óptica de Aerosoles (AOD)**</p>
+                        <div class="map-controls"><button class="btn btn-light btn-sm"><i class="fas fa-plus"></i></button><button class="btn btn-light btn-sm"><i class="fas fa-minus"></i></button></div>
+                    </div>
+                </article>
+                
+                <article class="chart-evolutive p-3">
+                    <h3 class="h6 fw-bold text-primary-gem mb-3 border-bottom pb-2">
+                        <i class="fas fa-chart-area me-2"></i> Gráfico Evolutivo de Contaminantes (24 Horas)
+                    </h3>
+                    <p class="text-muted small">Haz click en el botón para ver los detalles en el Dashboard.</p>
+                    
+                    <div class="chart-placeholder placeholder-line" id="mainChartPlaceholder">
+                        <button class="btn btn-primary-cta btn-sm" data-bs-toggle="modal" data-bs-target="#dashboardModal">
+                            Ver Dashboard <i class="fas fa-external-link-alt"></i>
+                        </button>
+                        </div>
+                </article>
+
+            </section>
+        </div>
+    </main>
+
+    <div class="modal fade" id="dashboardModal" tabindex="-1" aria-labelledby="dashboardModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content neumorphic-modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-primary-gem" id="dashboardModalLabel">Dashboard de Detalle: Análisis Avanzado (<span id="focusArea_value">Santiago</span>)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                
+                <div class="modal-body p-4">
+                    <div class="container-fluid">
+                        <div class="row">
+                            
+                            <section class="col-lg-7 dashboard-content-main">
+
+                                <article class="module-card header-module p-4 mb-4">
+                                    <h1 class="display-5 fw-bold text-primary-gem">Air Quality Analysis</h1>
+                                    <p class="lead text-secondary-gem">Análisis técnico de las últimas 24 horas y foco en la Región Metropolitana.</p>
+                                    
+                                    <div class="row text-center metrics-row mt-3">
+                                        <div class="col-4 metric-box">
+                                            <small class="text-secondary-gem">AQI Status</small>
+                                            <h4 class="fw-bold text-success-gem" id="aqiStatus_value">45 (Good)</h4>
+                                        </div>
+                                        <div class="col-4 metric-box">
+                                            <small class="text-secondary-gem" id="pmType_label">PM2.5</small>
+                                            <h4 class="fw-bold text-danger-chile" id="pmValue_value">12.5 $\mu g/m^3$</h4>
+                                        </div>
+                                        <div class="col-4 metric-box">
+                                            <small class="text-secondary-gem">Focus Area</small>
+                                            <h4 class="fw-bold text-primary-gem" id="modalFocusArea_value">Santiago</h4>
+                                        </div>
+                                    </div>
+                                </article>
+
+                                <nav class="nav-tabs-gem mb-4" role="tablist">
+                                    <a class="nav-link-gem-tab active"><i class="fas fa-chart-line"></i> Tendencias</a>
+                                    <a class="nav-link-gem-tab"><i class="fas fa-smog"></i> Desglose Molecular</a>
+                                </nav>
+
+                                <article class="module-card p-4">
+                                    <h5 class="card-title text-primary-gem">Particulate Matter (PM2.5 & PM10)</h5>
+                                    <div class="chart-placeholder placeholder-pm" id="modalChartPlaceholder">
+                                        <span class="fw-bold">Gráfico de Partículas (Inyección de Plotly/Chart.js)</span>
+                                    </div>
+                                </article>
+                            </section>
+
+                            <aside class="col-lg-5 ps-lg-4">
+                                
+                                <article class="module-card p-4 mb-4" id="aqiModule">
+                                    <h5 class="card-title text-danger-chile fw-bold">Índice de Calidad del Aire (AQI)</h5>
+                                    <div class="text-center py-3">
+                                        <i class="fas fa-exclamation-triangle fa-3x text-warning mb-2" id="aqiIcon"></i>
+                                        <h2 class="display-3 fw-bolder text-danger-chile" id="aqiLarge_value">105</h2>
+                                        <p class="text-muted small mb-0" id="aqiRange_text">Rango: **Moderado a Insalubre**</p>
+                                    </div>
+                                </article>
+                                
+                                <section class="ai-assistant-module p-3" id="ai-tip-box">
+                                    
+                                    <div class="ai-android-avatar-container text-center mb-3">
+                                        <img src="asset/img/4.png" alt="Vision-AI Android Avatar" class="ai-android-avatar">
+                                    </div>
+
+                                    <h5 class="fw-bold text-info-gem text-center"><i class="fas fa-microchip me-2"></i> Vision-AI Assistant</h5>
+                                    
+                                    <p class="small text-muted fst-italic" id="ai-tip-text">
+                                        Cargando tips...
+                                    </p>
+                                    
+                                    <div class="d-grid">
+                                        <button class="btn btn-primary-ai fw-bold" onclick="toggleAIConsultation()">
+                                            <i class="fas fa-comment-dots me-2"></i> Hablar con Vision-AI
+                                        </button>
+                                    </div>
+
+                                    <div class="ai-consultation-box mt-3 p-3" id="ai-consulta-window" style="display:none;">
+                                        <textarea class="form-control mb-2" rows="2" placeholder="Pregunta sobre la calidad del aire o salud..." id="aiQuery_input"></textarea>
+                                        <button class="btn btn-sm btn-success w-100" id="aiSend_btn">Enviar Consulta</button>
+                                        <div class="mt-2 small text-info-gem" id="aiResponse_text"></div>
+                                    </div>
+                                </section>
+
+                            </aside>
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="footer-visionario">
+        <p class="text-white-50 small mb-0">© 2025 Equipo SkyTime. Todos los derechos reservados.</p>
+        <span class="visionario-tag">Internacional Space Apps Challenge</span> 
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+     <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="script.js"></script> 
+</body>
+</html>
